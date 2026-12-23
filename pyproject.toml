@@ -1,0 +1,22 @@
+[project]
+name = "pgcrawl"
+version = "0.1.0"
+description = "Polite, crash-safe web crawler that uses PostgreSQL as its queue"
+requires-python = ">=3.11"
+dependencies = ["aiohttp>=3.9", "psycopg[binary]>=3.1", "psycopg_pool>=3.2"]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[tool.pytest.ini_options]
+pythonpath = [".", "tests"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["pgcrawl"]
+
+[tool.setuptools.package-data]
+pgcrawl = ["schema.sql"]

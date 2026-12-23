@@ -1,0 +1,50 @@
+# One instance per worker: systemctl enable --now pgcrawl@1 pgcrawl@2
+[Unit]
+Description=pgcrawl worker %i
+Documentation=https://github.com/Chakur1/pgcrawl
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+ExecStart=/opt/pgcrawl/venv/bin/python -m pgcrawl work --concurrency 20
+WorkingDirectory=/opt/pgcrawl
+EnvironmentFile=/etc/pgcrawl.env
+DynamicUser=yes
+
+# SIGTERM lets running fetches finish. If one hangs, systemd sends SIGKILL and
+# the lease gives its URL to another worker.
+KillSignal=SIGTERM
+TimeoutStopSec=40
+Restart=on-failure
+RestartSec=2
+
+MemoryMax=512M
+CPUWeight=50
+
+# A crawler parses untrusted input, so it gets as little of the system as possible.
+CapabilityBoundingSet=
+NoNewPrivileges=yes
+PrivateDevices=yes
+PrivateTmp=yes
+ProcSubset=pid
+ProtectClock=yes
+ProtectControlGroups=yes
+ProtectHome=yes
+ProtectHostname=yes
+ProtectKernelLogs=yes
+ProtectKernelModules=yes
+ProtectKernelTunables=yes
+ProtectProc=invisible
+ProtectSystem=strict
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictNamespaces=yes
+RestrictRealtime=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged @resources
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target
